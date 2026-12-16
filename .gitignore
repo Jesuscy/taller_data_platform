@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+out/
+lake/
+.env
+.DS_Store
