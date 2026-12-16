@@ -13,5 +13,5 @@ with DAG(
     BashOperator(                        # una tarea que ejecuta un comando
         task_id="generar_ciclo",
         bash_command="python simulator.py run --cycles 1 --sink live",
-        cwd="/opt/project",              # carpeta desde la que se ejecuta
+        cwd="/opt/data-sim",             # carpeta desde la que se ejecuta
     )

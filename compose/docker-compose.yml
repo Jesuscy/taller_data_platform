@@ -12,7 +12,8 @@
 #
 # Uso:
 #   docker compose up -d
-#   python simulator.py run --cycles 1 --sink live \
+#   cd data-sim
+#   ../.venv/bin/python simulator.py run --cycles 1 --sink live \
 #       --postgres-dsn "postgresql://sim:sim@localhost:5432/talleres" \
 #       --kafka-bootstrap localhost:9092
 #
@@ -62,7 +63,7 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
     volumes:
       # Sin esto los topics se pierden al recrear el contenedor, mientras que
-      # Postgres y out/state.pkl sí siguen: los orígenes quedarían descuadrados.
+      # Postgres y data-sim/out/state.pkl sí siguen: los orígenes quedarían descuadrados.
       - kafka_data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
@@ -104,9 +105,9 @@ services:
       retries: 10
 
   airflow:
-    # Imagen propia (oficial + Java + PySpark + Delta), construida con airflow/Dockerfile.
+    # Imagen propia (oficial + Java + PySpark + Delta), construida con data-platform/airflow/Dockerfile.
     # Si cambias el Dockerfile: docker compose -f compose/docker-compose.yml up -d --build airflow
-    build: ../airflow
+    build: ../data-platform/airflow
     container_name: airflow
     # "standalone" arranca todos los procesos de Airflow en un solo contenedor:
     # cómodo para aprender; en producción iría cada uno en el suyo.
@@ -136,10 +137,10 @@ services:
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
-      - ../airflow/dags:/opt/airflow/dags
+      - ../data-platform/airflow/dags:/opt/airflow/dags
       - airflow_logs:/opt/airflow/logs
       - ../lake:/opt/airflow/lake 
-      - ../:/opt/project
+      - ../data-sim:/opt/data-sim
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/v2/monitor/health > /dev/null"]
       interval: 10s
